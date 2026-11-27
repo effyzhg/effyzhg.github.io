@@ -21,6 +21,18 @@ test('experience counts reflect actual registry route types', () => {
   assert.equal(routes.filter(experience => experience.type === 'developer-guide').length, 1);
 });
 
+test('external product destinations require secure URLs and bilingual primary actions', async () => {
+  const project = registry.projects.find(item => item.id === 'japanese-log');
+  assert.equal(project.experience.productUrl, 'https://effyzhg.github.io/kotoba-study/');
+  assert.deepEqual(project.experience.action, { en: 'Start learning', zh: '开始学习' });
+  const malformed = structuredClone(registry);
+  malformed.projects.find(item => item.id === 'japanese-log').experience.productUrl = 'http://example.test/';
+  await assert.rejects(validateRegistry(malformed), /must use HTTPS/);
+  const unlabeled = structuredClone(registry);
+  unlabeled.projects.find(item => item.id === 'japanese-log').experience.action = { en: 'Start learning' };
+  await assert.rejects(validateRegistry(unlabeled), /must be bilingual/);
+});
+
 test('generated static catalog exposes all real experience and case-study links', async () => {
   await buildPlayground();
   const html = await readFile(resolve(root, 'playground/index.html'), 'utf8');
@@ -34,7 +46,8 @@ test('generated static catalog exposes all real experience and case-study links'
   assert.doesNotMatch(html, /implementation|All route links work without JavaScript/);
   for (const project of registry.projects) {
     for (const experience of [project.experience, ...(project.additionalExperiences ?? [])].filter(Boolean)) {
-      assert.ok(html.includes(`href="${experience.route}"`), `${project.id} experience link missing: ${experience.route}`);
+      const destination = experience.productUrl ?? experience.route;
+      assert.ok(html.includes(`href="${destination}"`), `${project.id} product link missing: ${destination}`);
     }
     for (const caseStudy of project.supplementalCaseStudies ?? []) {
       assert.ok(html.includes(`href="${caseStudy.route}"`), `${project.id} supplemental case-study link missing: ${caseStudy.route}`);

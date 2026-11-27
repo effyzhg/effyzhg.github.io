@@ -134,32 +134,37 @@
       "caseStudy": "/projects/japanese-learning-log.html",
       "experience": {
         "type": "browser-playground",
-        "version": "synthetic review v1",
+        "version": "Kotoba Study 1.0.0",
         "route": "/play/japanese-review/",
+        "productUrl": "https://effyzhg.github.io/kotoba-study/",
+        "action": {
+          "en": "Start learning",
+          "zh": "开始学习"
+        },
         "label": {
-          "en": "Review synthetic vocabulary",
-          "zh": "复习合成词汇"
+          "en": "Open Kotoba Study",
+          "zh": "打开 Kotoba Study"
         }
       },
       "cover": "/assets/japanese-learning-log-cover.svg",
       "summary": {
-        "en": "A local Python service and browser interface organize review sessions with SM-2-style intervals; this public demo uses synthetic vocabulary and stores no personal progress.",
-        "zh": "本地 Python 服务与浏览器界面按 SM-2 风格间隔组织复习；公开演示使用合成词汇，不保存个人学习进度。"
+        "en": "Kotoba Study is a browser-native vocabulary practice app with due-first review, an adjustable daily limit and portable backups. Your words and progress stay in this browser.",
+        "zh": "Kotoba Study 是一款浏览器日语词汇练习工具，提供优先复习到期词条、可调整每日新词上限和便携备份。词库与进度仅保存在当前浏览器。"
       },
       "dependencies": [
         {
-          "name": "Python",
-          "version": "standard library"
+          "name": "JavaScript",
+          "version": "ES modules"
         },
         {
           "name": "Browser APIs",
-          "version": "native"
+          "version": "localStorage, Web Speech (optional)"
         }
       ],
       "related": [
         "tiptop-v2"
       ],
-      "aiDisclosure": "The synthetic browser session is an AI-assisted portfolio demonstration, not personal study history."
+      "aiDisclosure": "Kotoba Study is an AI-assisted independent browser application. It is separate from the historical local Python study tool and does not include personal vocabulary or study records."
     },
     {
       "id": "mimo-guide",

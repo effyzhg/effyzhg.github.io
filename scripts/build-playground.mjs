@@ -32,6 +32,12 @@ export async function validateRegistry(registry) {
     if (!await localPathExists(project.cover)) throw new Error(`Missing cover for ${project.id}: ${project.cover}`);
     for (const related of project.related) if (!ids.has(related)) throw new Error(`Unknown related project ${related} from ${project.id}.`);
     if (project.experience && !await localPathExists(project.experience.route)) throw new Error(`Missing experience route for ${project.id}: ${project.experience.route}`);
+    if (project.experience?.productUrl) {
+      let productUrl;
+      try { productUrl = new URL(project.experience.productUrl); } catch { throw new Error(`Invalid product URL for ${project.id}.`); }
+      if (productUrl.protocol !== 'https:') throw new Error(`Product URL must use HTTPS for ${project.id}.`);
+      if (!project.experience.action?.en || !project.experience.action?.zh) throw new Error(`Product action labels must be bilingual for ${project.id}.`);
+    }
     for (const experience of project.additionalExperiences ?? []) if (!await localPathExists(experience.route)) throw new Error(`Missing additional experience route for ${project.id}: ${experience.route}`);
     for (const caseStudy of project.supplementalCaseStudies ?? []) {
       if (!caseStudy.id || !caseStudy.title?.en || !caseStudy.title?.zh || !await localPathExists(caseStudy.route)) throw new Error(`Missing supplemental case study for ${project.id}: ${caseStudy.route}`);
@@ -68,6 +74,7 @@ function chineseDate(value) {
   return month && year ? `${year}年${month}月` : value;
 }
 function experienceAction(project) {
+  if (project.experience.action) return project.experience.action;
   const type = project.experience.type;
   if (type === 'developer-tool') return { en: 'Inspect the sample report', zh: '查看示例报告' };
   if (type === 'developer-guide') return { en: 'Open the developer guide', zh: '打开开发者指南' };
@@ -77,10 +84,11 @@ function experienceStage(project, index) {
   const type = experienceTypes[project.experience.type] ?? { en: 'Interactive experience', zh: '交互体验' };
   const stageId = `play-${project.id}`;
   const action = experienceAction(project);
+  const destination = project.experience.productUrl ?? project.experience.route;
   const technologies = project.dependencies.slice(0, 4).map(item => item.name);
-  return `<li class="archive-entry play-stage play-stage--${html(project.id)}${index === 0 ? ' is-current' : ''}" id="${html(stageId)}" data-project-id="${html(stageId)}" data-project-date="${html(project.date)}" data-project-category="${html(project.experience.type)}" data-project-tags="${html(technologies.join(','))}" data-project-route="${html(project.experience.route)}">
-    <figure class="entry-art" style="view-transition-name: play-art-${html(project.id)}"><a class="entry-cover" href="${html(project.experience.route)}"><img src="${html(project.cover)}" width="640" height="800" alt=""${index === 0 ? ' fetchpriority="high"' : ' loading="lazy"'}><span class="projects-visually-hidden" ${localize({en: `Open ${project.title.en} experience`, zh: `${project.title.zh}体验`})}>Open ${html(project.title.en)} experience</span></a></figure>
-    <div class="entry-copy"><p class="entry-type" ${localize(type)}>${html(type.en)}</p><h2><a href="${html(project.experience.route)}" ${localize(project.title)}>${html(project.title.en)}</a></h2><p ${localize(project.summary)}>${html(project.summary.en)}</p><ul class="tag-list">${technologies.map(name => `<li>${html(name)}</li>`).join('')}</ul><div class="play-stage-actions"><a class="play-launch" href="${html(project.experience.route)}" ${localize(action)}>${html(action.en)}</a><a class="play-case" href="${html(project.caseStudy)}" data-en="Read the case study" data-zh="阅读项目案例">Read the case study</a></div></div>
+  return `<li class="archive-entry play-stage play-stage--${html(project.id)}${index === 0 ? ' is-current' : ''}" id="${html(stageId)}" data-project-id="${html(stageId)}" data-project-date="${html(project.date)}" data-project-category="${html(project.experience.type)}" data-project-tags="${html(technologies.join(','))}" data-project-route="${html(destination)}">
+    <figure class="entry-art" style="view-transition-name: play-art-${html(project.id)}"><a class="entry-cover" href="${html(destination)}"><img src="${html(project.cover)}" width="640" height="800" alt=""${index === 0 ? ' fetchpriority="high"' : ' loading="lazy"'}><span class="projects-visually-hidden" ${localize({en: `Open ${project.title.en} experience`, zh: `打开${project.title.zh}体验`})}>Open ${html(project.title.en)} experience</span></a></figure>
+    <div class="entry-copy"><p class="entry-type" ${localize(type)}>${html(type.en)}</p><h2><a href="${html(destination)}" ${localize(project.title)}>${html(project.title.en)}</a></h2><p ${localize(project.summary)}>${html(project.summary.en)}</p><ul class="tag-list">${technologies.map(name => `<li>${html(name)}</li>`).join('')}</ul><div class="play-stage-actions"><a class="play-launch" href="${html(destination)}" ${localize(action)}>${html(action.en)}</a><a class="play-case" href="${html(project.caseStudy)}" data-en="Read the case study" data-zh="阅读项目案例">Read the case study</a></div></div>
   </li>`;
 }
 
