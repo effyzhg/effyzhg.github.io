@@ -245,6 +245,17 @@
     window.setTimeout(() => loadRoute(url, { push: true, link, sourceScrollY }), 270);
   }
 
+  function optOutOfPortfolioTransitionForProductNavigation(event) {
+    const link = event.target.closest?.('[data-product-navigation]');
+    if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || link.target === '_blank' || link.hasAttribute('download')) return;
+    const url = new URL(link.href, location.href);
+    if (url.origin !== location.origin) return;
+    const style = document.createElement('style');
+    style.dataset.productNavigationTransitionOptOut = '';
+    style.textContent = '@view-transition { navigation: none; }';
+    document.head.append(style);
+  }
+
   async function loadRoute(url, { push = false, link = null, scrollY = 0, selectedBubble = null, sourceScrollY = window.scrollY } = {}) {
     try {
       const response = await fetch(url.href, { headers: { 'X-Requested-With': 'Portfolio-Prototype' } });
@@ -315,6 +326,8 @@
     navigateFromBubble(link, event);
   });
 
+  document.addEventListener('click', optOutOfPortfolioTransitionForProductNavigation, true);
+
   window.addEventListener('popstate', event => {
     const target = new URL(location.href);
     loadRoute(target, { scrollY: event.state?.scrollY ?? 0, selectedBubble: event.state?.selectedBubble ?? null });
@@ -325,9 +338,10 @@
   document.addEventListener('keydown', enableGallerySnapOnIntent, true);
   document.addEventListener('keydown', handleGalleryKeyboard);
 
-  window.addEventListener('pageshow', () => {
+  window.addEventListener('pageshow', event => {
     navigating = false;
     document.querySelector('.bubble.is-bursting')?.classList.remove('is-bursting');
+    if (event.persisted) document.querySelector('[data-product-navigation-transition-opt-out]')?.remove();
   });
   window.addEventListener('pagehide', () => { navigating = false; });
 

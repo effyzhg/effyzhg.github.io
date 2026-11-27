@@ -43,6 +43,7 @@ test('generated static catalog exposes all real experience and case-study links'
   assert.equal((html.match(/class="timeline-rail playground-timeline"/g) ?? []).length, 1);
   assert.equal((html.match(/class="play-launch"/g) ?? []).length, 5);
   assert.equal((html.match(/class="play-case"/g) ?? []).length, 5);
+  assert.equal((html.match(/href="https:\/\/effyzhg\.github\.io\/kotoba-study\/" data-product-navigation/g) ?? []).length, 3);
   assert.doesNotMatch(html, /implementation|All route links work without JavaScript/);
   for (const project of registry.projects) {
     for (const experience of [project.experience, ...(project.additionalExperiences ?? [])].filter(Boolean)) {
