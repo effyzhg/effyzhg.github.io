@@ -1,4 +1,4 @@
-# EffyZheng.github.io
+# effyzhg.github.io — Personal Portfolio
 
 Personal website hosted on GitHub Pages.
 
